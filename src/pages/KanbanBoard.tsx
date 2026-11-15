@@ -3,6 +3,7 @@ import type { TaskWithRelations, Status, Priority, Project, User } from '../type
 import { formatElapsedShort, TimerBadge } from '../components/TimerBadge'
 import { useTimer } from '../contexts/TimerContext'
 import TaskEditModal from '../components/TaskEditModal'
+import ProjectUserSelect from '../components/ProjectUserSelect'
 
 function renderMarkdown(text: string): string {
   if (!text) return ''
@@ -359,10 +360,7 @@ export default function KanbanBoard() {
                 </div>
                 <div>
                   <label className="text-xs mb-1 block" style={{ color: 'var(--text-secondary)' }}>Assigned To</label>
-                  <select value={addAssignedTo} onChange={e => setAddAssignedTo(Number(e.target.value))} className="w-full border rounded-lg px-3 py-2 text-sm" style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}>
-                    <option value={0}>Unassigned</option>
-                    {users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                  </select>
+                  <ProjectUserSelect projectId={addProject} assignedTo={addAssignedTo} projects={projects} users={users} onChange={setAddAssignedTo} className="w-full border rounded-lg px-3 py-2 text-sm" style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)', color: 'var(--text-primary)' }} />
                 </div>
               </div>
               {/* Recurrence */}

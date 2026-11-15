@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Status, Priority, Project, User } from '../types/models'
+import ProjectUserSelect from './ProjectUserSelect'
 
 interface Props {
   statuses: Status[]
@@ -244,10 +245,7 @@ export default function BulkAddModal({
             </div>
             <div>
               <label className="text-xs mb-1 block" style={{ color: 'var(--text-secondary)' }}>Assign To</label>
-              <select value={bulkAssignedTo} onChange={e => setBulkAssignedTo(Number(e.target.value))} className={sel} style={selStyle}>
-                <option value={0}>Unassigned</option>
-                {users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-              </select>
+              <ProjectUserSelect projectId={bulkProject} assignedTo={bulkAssignedTo} projects={projects} users={users} onChange={setBulkAssignedTo} className={sel} style={selStyle} />
             </div>
           </div>
 

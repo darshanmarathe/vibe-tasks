@@ -17,6 +17,7 @@ Vibe Tasks helps you organize your work with an intuitive interface featuring ta
 - **Inbox** — Dedicated route showing all tasks with a prominent "Due in Next 2 Days" section, sortable table with assigned user, email icon, completion %, and archive (completed tasks hidden)
 - **Completed** — Dedicated page listing all completed tasks with edit, archive, select-and-delete, and select-and-archive
 - **Task Complete Marker** — Any status can be marked as the "completed" status in Settings; when a task reaches 100% completion, its status auto-changes to the completed marker
+- **Project Visibility & Membership** — Choose which projects appear on Dashboard and map users to projects; task assignee dropdowns follow the selected project's membership
 - **Archive** — Archive/unarchive tasks with confirmation dialogs; dedicated Archived page with select-and-delete and Restore button
 - **Notes** — Full notes system with notebooks, dual-mode Markdown editor (edit/preview), auto-save (1s debounce), search across all notes, and trash management
 - **Email Integration** — 📧 icon on every task card/row opens mailto with assigned user's email, subject=task name, body=description

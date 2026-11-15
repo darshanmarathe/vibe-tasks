@@ -28,6 +28,7 @@ export function updateUser(id: number, data: Partial<User>): User {
 
 export function deleteUser(id: number): void {
   const db = getDatabase()
+  db.run('DELETE FROM project_users WHERE user_id = ?', [id])
   db.run('DELETE FROM users WHERE id = ?', [id])
   db.save()
 }

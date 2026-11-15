@@ -8,6 +8,7 @@ import { formatElapsedShort, TimerBadge } from '../components/TimerBadge'
 import { useTimer } from '../contexts/TimerContext'
 import BulkAddModal from '../components/BulkAddModal'
 import TaskEditModal from '../components/TaskEditModal'
+import ProjectUserSelect from '../components/ProjectUserSelect'
 import QRCode from 'qrcode'
 export default function Dashboard() {
   const navigate = useNavigate()
@@ -78,11 +79,12 @@ export default function Dashboard() {
     setProjects(pr)
     setUsers(u)
     setRecentNotes(rn)
-    setTodayFocus(focus)
+    setTodayFocus(focus.filter(group => pr.find(project => project.id === group.projectId)?.showOnDashboard !== 0))
     setTodayJournal(journal)
     setDashboardLinks(dlinks)
     setRecentIdeas(ri)
-    const taskIds = t.map((task: TaskWithRelations) => task.id)
+    const visibleTaskIds = t.filter((task: TaskWithRelations) => pr.find(project => project.id === task.projectId)?.showOnDashboard !== 0).map(task => task.id)
+    const taskIds = visibleTaskIds
     const times = await window.electronAPI.getTaskTimes(taskIds)
     setTaskTimes(new Map(times))
     if (!defaultsSet.current) {
@@ -99,7 +101,7 @@ export default function Dashboard() {
   const topFocusTasks = [...todayFocus].sort((a, b) => b.totalSeconds - a.totalSeconds).slice(0, 3)
 
   const completedStatusId = statuses.find(s => s.complete)?.id
-  const activeTasks = tasks.filter(t => t.statusId !== completedStatusId)
+  const activeTasks = tasks.filter(t => t.statusId !== completedStatusId && projects.find(project => project.id === t.projectId)?.showOnDashboard !== 0)
 
   const byStatus = (name: string) => activeTasks.filter(t => t.statusName === name).length
   const byPriority = (name: string) => activeTasks.filter(t => t.priorityName === name).length
@@ -585,12 +587,7 @@ export default function Dashboard() {
                 </div>
                 <div>
                   <label className="text-xs mb-1 block" style={{ color: 'var(--text-secondary)' }}>Assign To</label>
-                  <select value={quickAssignedTo} onChange={e => setQuickAssignedTo(Number(e.target.value))}
-                    className="border rounded-lg px-3 py-2 text-sm"
-                    style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}>
-                    <option value={0}>Unassigned</option>
-                    {users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                  </select>
+                  <ProjectUserSelect projectId={quickProject} assignedTo={quickAssignedTo} projects={projects} users={users} onChange={setQuickAssignedTo} className="border rounded-lg px-3 py-2 text-sm" style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)', color: 'var(--text-primary)' }} />
                 </div>
                 <button onClick={handleQuickAdd}
                   className="px-4 py-2 rounded-lg text-sm font-semibold transition-colors"

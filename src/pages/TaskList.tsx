@@ -5,6 +5,7 @@ import { useTimer } from '../contexts/TimerContext'
 import { TimerBadge, formatElapsedShort } from '../components/TimerBadge'
 import BulkAddModal from '../components/BulkAddModal'
 import TaskEditModal from '../components/TaskEditModal'
+import ProjectUserSelect from '../components/ProjectUserSelect'
 
 export default function TaskList() {
   const [tasks, setTasks] = useState<TaskWithRelations[]>([])
@@ -323,15 +324,7 @@ export default function TaskList() {
           </div>
           <div>
             <label className="text-xs mb-1 block" style={{ color: 'var(--text-secondary)' }}>Assign To</label>
-            <select
-              value={quickAssignedTo}
-              onChange={e => setQuickAssignedTo(Number(e.target.value))}
-              className="border rounded-lg px-3 py-2 text-sm"
-              style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
-            >
-              <option value={0}>Unassigned</option>
-              {users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-            </select>
+            <ProjectUserSelect projectId={quickProject} assignedTo={quickAssignedTo} projects={projects} users={users} onChange={setQuickAssignedTo} className="border rounded-lg px-3 py-2 text-sm" style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)', color: 'var(--text-primary)' }} />
           </div>
           <button
             onClick={handleQuickAdd}

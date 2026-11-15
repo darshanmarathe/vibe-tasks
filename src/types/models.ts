@@ -8,6 +8,8 @@ export interface Project {
   id: number
   name: string
   description: string
+  showOnDashboard: number
+  userIds: number[]
 }
 
 export interface Status {
@@ -509,6 +511,7 @@ export interface TimeRange {
 export interface DailyReportEntry {
   taskId: number
   taskName: string
+  projectId: number
   totalSeconds: number
   entries: TimeEntry[]
 }

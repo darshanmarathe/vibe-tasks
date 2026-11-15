@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import type { TaskWithRelations, Status, Priority, Project, User } from '../types/models'
 import { useTimer } from '../contexts/TimerContext'
 import LinkInput from './LinkInput'
+import ProjectUserSelect from './ProjectUserSelect'
 
 interface Props {
   editingTask: TaskWithRelations | null
@@ -187,10 +188,7 @@ export default function TaskEditModal({
               </div>
               <div>
                 <label className="text-xs mb-1 block" style={{ color: 'var(--text-secondary)' }}>Assigned To</label>
-                <select value={editAssignedTo} onChange={e => setEditAssignedTo(Number(e.target.value))} className="w-full border rounded-lg px-3 py-2 text-sm" style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}>
-                  <option value={0}>Unassigned</option>
-                  {users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                </select>
+                <ProjectUserSelect projectId={editProject} assignedTo={editAssignedTo} projects={projects} users={users} onChange={setEditAssignedTo} className="w-full border rounded-lg px-3 py-2 text-sm" style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)', color: 'var(--text-primary)' }} />
               </div>
             </div>
 

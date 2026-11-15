@@ -127,7 +127,7 @@ export function getDailyReport(date: string): any[] {
 
   // Get all completed entries for the day
   const entries = db.exec(
-    `SELECT te.*, t.name as task_name
+    `SELECT te.*, t.name as task_name, t.projectId as project_id
      FROM time_entries te
      JOIN tasks t ON t.id = te.task_id
      WHERE te.start_time >= ? AND te.start_time <= ? AND te.duration_seconds IS NOT NULL
@@ -139,7 +139,7 @@ export function getDailyReport(date: string): any[] {
   const byTask = new Map<number, any>()
   for (const e of entries) {
     if (!byTask.has(e.task_id)) {
-      byTask.set(e.task_id, { taskId: e.task_id, taskName: e.task_name, totalSeconds: 0, entries: [] })
+      byTask.set(e.task_id, { taskId: e.task_id, taskName: e.task_name, projectId: e.project_id, totalSeconds: 0, entries: [] })
     }
     const group = byTask.get(e.task_id)!
     group.totalSeconds += e.duration_seconds

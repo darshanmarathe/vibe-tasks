@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import type { TaskWithRelations, Status, Priority, Project, User } from '../types/models'
 import TaskEditModal from '../components/TaskEditModal'
+import ProjectUserSelect from '../components/ProjectUserSelect'
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -333,12 +334,7 @@ export default function Calendar() {
                 </div>
                 <div>
                   <label className="text-xs mb-1 block" style={{ color: 'var(--text-secondary)' }}>Assigned To</label>
-                  <select value={addAssignedTo} onChange={e => setAddAssignedTo(Number(e.target.value))}
-                    className="w-full border rounded-lg px-3 py-2 text-sm"
-                    style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}>
-                    <option value={0}>Unassigned</option>
-                    {users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                  </select>
+                  <ProjectUserSelect projectId={addProject} assignedTo={addAssignedTo} projects={projects} users={users} onChange={setAddAssignedTo} className="w-full border rounded-lg px-3 py-2 text-sm" style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)', color: 'var(--text-primary)' }} />
                 </div>
               </div>
               {/* Recurrence */}

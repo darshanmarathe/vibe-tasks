@@ -225,7 +225,8 @@ function runMigrations() {
     CREATE TABLE IF NOT EXISTS projects (
       id          INTEGER PRIMARY KEY AUTOINCREMENT,
       name        TEXT NOT NULL,
-      description TEXT DEFAULT ''
+      description TEXT DEFAULT '',
+      showOnDashboard INTEGER NOT NULL DEFAULT 1
     );
 
     CREATE TABLE IF NOT EXISTS statuses (
@@ -249,6 +250,11 @@ function runMigrations() {
       projectId   INTEGER NOT NULL REFERENCES projects(id)
     );
   `)
+
+  const projectCols = exec('PRAGMA table_info(projects)')
+  if (!projectCols.some((c: any) => c.name === 'showOnDashboard')) {
+    db.run('ALTER TABLE projects ADD COLUMN showOnDashboard INTEGER NOT NULL DEFAULT 1')
+  }
 
   const statusCount = exec('SELECT COUNT(*) as count FROM statuses')
   if (statusCount.length === 0 || statusCount[0].count === 0) {
@@ -296,6 +302,22 @@ function runMigrations() {
   cols = exec('PRAGMA table_info(tasks)')
   if (!cols.some((c: any) => c.name === 'assignedTo')) {
     db.run('ALTER TABLE tasks ADD COLUMN assignedTo INTEGER REFERENCES users(id)')
+  }
+
+  const projectUsersTableExists = exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'project_users'").length > 0
+  db.run(`
+    CREATE TABLE IF NOT EXISTS project_users (
+      project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      PRIMARY KEY (project_id, user_id)
+    )
+  `)
+  if (!projectUsersTableExists) {
+    db.run(`
+      INSERT OR IGNORE INTO project_users (project_id, user_id)
+      SELECT DISTINCT projectId, assignedTo FROM tasks
+      WHERE assignedTo IS NOT NULL
+    `)
   }
 
   // Migration: add completionPercent column to tasks if missing
