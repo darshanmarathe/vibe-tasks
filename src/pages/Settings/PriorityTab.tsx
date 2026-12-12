@@ -39,6 +39,15 @@ export default function PriorityTab() {
     load()
   }
 
+  const moveItem = async (index: number, direction: -1 | 1) => {
+    const next = [...items]
+    const target = index + direction
+    if (target < 0 || target >= next.length) return
+    ;[next[index], next[target]] = [next[target], next[index]]
+    await window.electronAPI.reorderPriorities(next.map((item, i) => ({ id: item.id, ord: i * 10 })))
+    load()
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex gap-3 items-end">
@@ -74,6 +83,7 @@ export default function PriorityTab() {
             <th className="text-left py-2 w-8">#</th>
             <th className="text-left py-2">Name</th>
             <th className="text-left py-2">Color</th>
+            <th className="text-left py-2">Order</th>
             <th className="text-right py-2">Actions</th>
           </tr>
         </thead>
@@ -85,6 +95,7 @@ export default function PriorityTab() {
               <td className="py-2">
                 <span className="inline-block w-5 h-5 rounded-full border" style={{ backgroundColor: item.color, borderColor: 'var(--border)' }} />
               </td>
+              <td className="py-2"><button disabled={i === 0} onClick={() => moveItem(i, -1)} style={{ color: i === 0 ? 'var(--text-muted)' : 'var(--accent)' }}>↑</button> <button disabled={i === items.length - 1} onClick={() => moveItem(i, 1)} style={{ color: i === items.length - 1 ? 'var(--text-muted)' : 'var(--accent)' }}>↓</button></td>
               <td className="py-2 text-right space-x-2">
                 <button onClick={() => handleEdit(item)} className="text-xs" style={{ color: 'var(--accent)' }}>Edit</button>
                 <button onClick={() => handleDelete(item.id)} className="text-xs" style={{ color: 'var(--danger)' }}>Delete</button>

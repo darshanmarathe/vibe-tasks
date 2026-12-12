@@ -219,14 +219,17 @@ function runMigrations() {
     CREATE TABLE IF NOT EXISTS users (
       id    INTEGER PRIMARY KEY AUTOINCREMENT,
       name  TEXT NOT NULL,
-      email TEXT NOT NULL
+      email TEXT NOT NULL,
+      ord INTEGER DEFAULT 0
     );
 
     CREATE TABLE IF NOT EXISTS projects (
       id          INTEGER PRIMARY KEY AUTOINCREMENT,
       name        TEXT NOT NULL,
       description TEXT DEFAULT '',
-      showOnDashboard INTEGER NOT NULL DEFAULT 1
+      showOnDashboard INTEGER NOT NULL DEFAULT 1,
+      frozen INTEGER NOT NULL DEFAULT 0,
+      ord INTEGER DEFAULT 0
     );
 
     CREATE TABLE IF NOT EXISTS statuses (
@@ -237,7 +240,8 @@ function runMigrations() {
 
     CREATE TABLE IF NOT EXISTS priorities (
       id   INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL
+      name TEXT NOT NULL,
+      ord INTEGER DEFAULT 0
     );
 
     CREATE TABLE IF NOT EXISTS tasks (
@@ -309,6 +313,7 @@ function runMigrations() {
     CREATE TABLE IF NOT EXISTS project_users (
       project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      ord INTEGER DEFAULT 0,
       PRIMARY KEY (project_id, user_id)
     )
   `)
@@ -319,6 +324,14 @@ function runMigrations() {
       WHERE assignedTo IS NOT NULL
     `)
   }
+  for (const [table, column, definition] of [['projects', 'frozen', 'INTEGER NOT NULL DEFAULT 0'], ['projects', 'ord', 'INTEGER DEFAULT 0'], ['users', 'ord', 'INTEGER DEFAULT 0'], ['priorities', 'ord', 'INTEGER DEFAULT 0'], ['project_users', 'ord', 'INTEGER DEFAULT 0']] as const) {
+    const tableCols = exec(`PRAGMA table_info(${table})`)
+    if (!tableCols.some((c: any) => c.name === column)) db.run(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`)
+  }
+  for (const [table, column] of [['projects', 'ord'], ['users', 'ord'], ['priorities', 'ord']] as const) {
+    db.run(`UPDATE ${table} SET ${column} = id * 10 WHERE ${column} = 0`)
+  }
+  db.run('UPDATE project_users SET ord = user_id * 10 WHERE ord = 0')
 
   // Migration: add completionPercent column to tasks if missing
   cols = exec('PRAGMA table_info(tasks)')

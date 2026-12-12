@@ -37,6 +37,15 @@ export default function UsersTab() {
     load()
   }
 
+  const moveUser = async (index: number, direction: -1 | 1) => {
+    const next = [...users]
+    const target = index + direction
+    if (target < 0 || target >= next.length) return
+    ;[next[index], next[target]] = [next[target], next[index]]
+    await window.electronAPI.reorderUsers(next.map((user, i) => ({ id: user.id, ord: i * 10 })))
+    load()
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex gap-3">
@@ -53,14 +62,16 @@ export default function UsersTab() {
           <tr className="border-b" style={{ color: 'var(--text-secondary)', borderColor: 'var(--border)' }}>
             <th className="text-left py-2">Name</th>
             <th className="text-left py-2">Email</th>
+            <th className="text-left py-2">Order</th>
             <th className="text-right py-2">Actions</th>
           </tr>
         </thead>
         <tbody>
-          {users.map(u => (
+          {users.map((u, index) => (
             <tr key={u.id} className="border-b" style={{ borderColor: 'var(--border)' }}>
               <td className="py-2" style={{ color: 'var(--text-primary)' }}>{u.name}</td>
               <td className="py-2" style={{ color: 'var(--text-secondary)' }}>{u.email}</td>
+              <td className="py-2"><button disabled={index === 0} onClick={() => moveUser(index, -1)} style={{ color: index === 0 ? 'var(--text-muted)' : 'var(--accent)' }}>↑</button> <button disabled={index === users.length - 1} onClick={() => moveUser(index, 1)} style={{ color: index === users.length - 1 ? 'var(--text-muted)' : 'var(--accent)' }}>↓</button></td>
               <td className="py-2 text-right space-x-2">
                 <button onClick={() => handleEdit(u)} className="text-xs" style={{ color: 'var(--accent)' }}>Edit</button>
                 <button onClick={() => handleDelete(u.id)} className="text-xs" style={{ color: 'var(--danger)' }}>Delete</button>

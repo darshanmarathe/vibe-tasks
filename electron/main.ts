@@ -570,11 +570,13 @@ function registerIpcHandlers() {
   ipcMain.handle('db:users:create', (_e, data) => userRepo.createUser(data))
   ipcMain.handle('db:users:update', (_e, id, data) => userRepo.updateUser(id, data))
   ipcMain.handle('db:users:delete', (_e, id) => userRepo.deleteUser(id))
+  ipcMain.handle('db:users:reorder', (_e, items) => userRepo.reorderUsers(items))
 
   ipcMain.handle('db:projects:list', () => projectRepo.getProjects())
   ipcMain.handle('db:projects:create', (_e, data) => projectRepo.createProject(data))
   ipcMain.handle('db:projects:update', (_e, id, data) => projectRepo.updateProject(id, data))
   ipcMain.handle('db:projects:delete', (_e, id) => projectRepo.deleteProject(id))
+  ipcMain.handle('db:projects:reorder', (_e, items) => projectRepo.reorderProjects(items))
 
   ipcMain.handle('db:statuses:list', () => statusRepo.getStatuses())
   ipcMain.handle('db:statuses:create', (_e, data) => statusRepo.createStatus(data))
@@ -586,6 +588,7 @@ function registerIpcHandlers() {
   ipcMain.handle('db:priorities:create', (_e, data) => priorityRepo.createPriority(data))
   ipcMain.handle('db:priorities:update', (_e, id, data) => priorityRepo.updatePriority(id, data))
   ipcMain.handle('db:priorities:delete', (_e, id) => priorityRepo.deletePriority(id))
+  ipcMain.handle('db:priorities:reorder', (_e, items) => priorityRepo.reorderPriorities(items))
 
   ipcMain.handle('db:tasks:list', (_e, includeArchived, includeGenerated) => taskRepo.getTasks(includeArchived, includeGenerated))
   ipcMain.handle('db:tasks:archived', () => taskRepo.getArchivedTasks())

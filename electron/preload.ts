@@ -5,11 +5,13 @@ contextBridge.exposeInMainWorld('electronAPI', {
   createUser: (data: any) => ipcRenderer.invoke('db:users:create', data),
   updateUser: (id: number, data: any) => ipcRenderer.invoke('db:users:update', id, data),
   deleteUser: (id: number) => ipcRenderer.invoke('db:users:delete', id),
+  reorderUsers: (items: { id: number; ord: number }[]) => ipcRenderer.invoke('db:users:reorder', items),
 
   getProjects: () => ipcRenderer.invoke('db:projects:list'),
   createProject: (data: any) => ipcRenderer.invoke('db:projects:create', data),
   updateProject: (id: number, data: any) => ipcRenderer.invoke('db:projects:update', id, data),
   deleteProject: (id: number) => ipcRenderer.invoke('db:projects:delete', id),
+  reorderProjects: (items: { id: number; ord: number }[]) => ipcRenderer.invoke('db:projects:reorder', items),
 
   getStatuses: () => ipcRenderer.invoke('db:statuses:list'),
   createStatus: (data: any) => ipcRenderer.invoke('db:statuses:create', data),
@@ -21,6 +23,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   createPriority: (data: any) => ipcRenderer.invoke('db:priorities:create', data),
   updatePriority: (id: number, data: any) => ipcRenderer.invoke('db:priorities:update', id, data),
   deletePriority: (id: number) => ipcRenderer.invoke('db:priorities:delete', id),
+  reorderPriorities: (items: { id: number; ord: number }[]) => ipcRenderer.invoke('db:priorities:reorder', items),
 
   getTasks: (includeArchived?: boolean, includeGenerated?: boolean) => ipcRenderer.invoke('db:tasks:list', includeArchived, includeGenerated),
   getArchivedTasks: () => ipcRenderer.invoke('db:tasks:archived'),

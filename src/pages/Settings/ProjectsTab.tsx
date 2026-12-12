@@ -9,6 +9,7 @@ export default function ProjectsTab() {
   const [users, setUsers] = useState<User[]>([])
   const [selectedUserIds, setSelectedUserIds] = useState<number[]>([])
   const [showOnDashboard, setShowOnDashboard] = useState(true)
+  const [frozen, setFrozen] = useState(false)
 
   const load = useCallback(async () => {
     const [projects, projectUsers] = await Promise.all([window.electronAPI.getProjects(), window.electronAPI.getUsers()])
@@ -21,9 +22,9 @@ export default function ProjectsTab() {
   const handleSave = async () => {
     if (!name.trim()) return
     if (editing) {
-      await window.electronAPI.updateProject(editing.id, { name, description, showOnDashboard: showOnDashboard ? 1 : 0, userIds: selectedUserIds })
+      await window.electronAPI.updateProject(editing.id, { name, description, showOnDashboard: showOnDashboard ? 1 : 0, userIds: selectedUserIds, frozen: frozen ? 1 : 0 })
     } else {
-      await window.electronAPI.createProject({ name, description, showOnDashboard: showOnDashboard ? 1 : 0, userIds: selectedUserIds })
+      await window.electronAPI.createProject({ name, description, showOnDashboard: showOnDashboard ? 1 : 0, userIds: selectedUserIds, frozen: frozen ? 1 : 0 })
     }
     clearForm()
     load()
@@ -34,6 +35,7 @@ export default function ProjectsTab() {
     setDescription('')
     setSelectedUserIds([])
     setShowOnDashboard(true)
+    setFrozen(false)
     setEditing(null)
   }
 
@@ -43,6 +45,7 @@ export default function ProjectsTab() {
     setDescription(item.description)
     setSelectedUserIds(item.userIds)
     setShowOnDashboard(item.showOnDashboard !== 0)
+    setFrozen(item.frozen === 1)
   }
 
   const handleDelete = async (id: number) => {
@@ -65,6 +68,10 @@ export default function ProjectsTab() {
         <input type="checkbox" checked={showOnDashboard} onChange={e => setShowOnDashboard(e.target.checked)} />
         Show this project on Dashboard
       </label>
+      <label className="flex items-center gap-2 text-sm" style={{ color: 'var(--text-primary)' }}>
+        <input type="checkbox" checked={frozen} onChange={e => setFrozen(e.target.checked)} />
+        Freeze project
+      </label>
 
       <div>
         <p className="text-xs mb-2" style={{ color: 'var(--text-secondary)' }}>Project users</p>
@@ -80,6 +87,14 @@ export default function ProjectsTab() {
             ))}
           </div>
         )}
+        {selectedUserIds.length > 1 && <div className="mt-3 space-y-1">
+          <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>Assignment order</p>
+          {selectedUserIds.map((id, index) => <div key={id} className="flex items-center gap-2 text-xs" style={{ color: 'var(--text-primary)' }}>
+            <span>{users.find(user => user.id === id)?.name ?? `User #${id}`}</span>
+            <button type="button" disabled={index === 0} onClick={() => setSelectedUserIds(ids => { const next = [...ids]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; return next })} style={{ color: index === 0 ? 'var(--text-muted)' : 'var(--accent)' }}>↑</button>
+            <button type="button" disabled={index === selectedUserIds.length - 1} onClick={() => setSelectedUserIds(ids => { const next = [...ids]; [next[index + 1], next[index]] = [next[index], next[index + 1]]; return next })} style={{ color: index === selectedUserIds.length - 1 ? 'var(--text-muted)' : 'var(--accent)' }}>↓</button>
+          </div>)}
+        </div>}
       </div>
 
       <table className="w-full text-sm">
@@ -89,16 +104,20 @@ export default function ProjectsTab() {
             <th className="text-left py-2">Description</th>
             <th className="text-left py-2">Users</th>
             <th className="text-left py-2">Dashboard</th>
+            <th className="text-left py-2">Project</th>
+            <th className="text-left py-2">Order</th>
             <th className="text-right py-2">Actions</th>
           </tr>
         </thead>
         <tbody>
-          {items.map(item => (
+          {items.map((item, index) => (
             <tr key={item.id} className="border-b" style={{ borderColor: 'var(--border)' }}>
               <td className="py-2" style={{ color: 'var(--text-primary)' }}>{item.name}</td>
               <td className="py-2" style={{ color: 'var(--text-secondary)' }}>{item.description}</td>
               <td className="py-2" style={{ color: 'var(--text-secondary)' }}>{item.userIds.map(id => users.find(user => user.id === id)?.name).filter(Boolean).join(', ') || 'None'}</td>
               <td className="py-2" style={{ color: item.showOnDashboard ? 'var(--success)' : 'var(--text-muted)' }}>{item.showOnDashboard ? 'Visible' : 'Hidden'}</td>
+              <td className="py-2" style={{ color: item.frozen ? 'var(--warning)' : 'var(--text-muted)' }}>{item.frozen ? '❄ Frozen' : 'Active'}</td>
+              <td className="py-2"><button disabled={index === 0} onClick={async () => { const next = [...items]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; await window.electronAPI.reorderProjects(next.map((p, i) => ({ id: p.id, ord: i * 10 }))); load() }} style={{ color: index === 0 ? 'var(--text-muted)' : 'var(--accent)' }}>↑</button> <button disabled={index === items.length - 1} onClick={async () => { const next = [...items]; [next[index + 1], next[index]] = [next[index], next[index + 1]]; await window.electronAPI.reorderProjects(next.map((p, i) => ({ id: p.id, ord: i * 10 }))); load() }} style={{ color: index === items.length - 1 ? 'var(--text-muted)' : 'var(--accent)' }}>↓</button></td>
               <td className="py-2 text-right space-x-2">
                 <button onClick={() => handleEdit(item)} className="text-xs" style={{ color: 'var(--accent)' }}>Edit</button>
                 <button onClick={() => handleDelete(item.id)} className="text-xs" style={{ color: 'var(--danger)' }}>Delete</button>

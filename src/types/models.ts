@@ -2,6 +2,7 @@ export interface User {
   id: number
   name: string
   email: string
+  ord?: number
 }
 
 export interface Project {
@@ -10,6 +11,8 @@ export interface Project {
   description: string
   showOnDashboard: number
   userIds: number[]
+  frozen?: number
+  ord?: number
 }
 
 export interface Status {
@@ -23,6 +26,7 @@ export interface Priority {
   id: number
   name: string
   color: string
+  ord?: number
 }
 
 export interface Task {
@@ -96,12 +100,14 @@ export interface ElectronAPI {
   createUser: (data: Omit<User, 'id'>) => Promise<User>
   updateUser: (id: number, data: Partial<User>) => Promise<User>
   deleteUser: (id: number) => Promise<void>
+  reorderUsers: (items: { id: number; ord: number }[]) => Promise<void>
 
   // Projects
   getProjects: () => Promise<Project[]>
   createProject: (data: Omit<Project, 'id'>) => Promise<Project>
   updateProject: (id: number, data: Partial<Project>) => Promise<Project>
   deleteProject: (id: number) => Promise<void>
+  reorderProjects: (items: { id: number; ord: number }[]) => Promise<void>
 
   // Statuses
   getStatuses: () => Promise<Status[]>
@@ -115,6 +121,7 @@ export interface ElectronAPI {
   createPriority: (data: Omit<Priority, 'id'>) => Promise<Priority>
   updatePriority: (id: number, data: Partial<Priority>) => Promise<Priority>
   deletePriority: (id: number) => Promise<void>
+  reorderPriorities: (items: { id: number; ord: number }[]) => Promise<void>
 
   // Tasks
   getTasks: (includeArchived?: boolean, includeGenerated?: boolean) => Promise<TaskWithRelations[]>
